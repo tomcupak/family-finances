@@ -133,7 +133,7 @@ export namespace SomeDto {
 
 Never use `{ description: '...' }` alone — always use `{ type: ... }` with a typed error DTO so Swagger shows the possible error codes.
 
-**`nullable: true` on a `type: <class ref>` property isn't representable in OpenAPI 3** (Nest emits an invalid `oneOf` schema orval's codegen rejects). Either drop `nullable` and document the possible-null case in prose, or wrap in `allOf` — `@ApiProperty({ allOf: [{ $ref: getSchemaPath(X) }], nullable: true })` + `@ApiExtraModels(X)` on the class (see `ExpensesDto.MonthExpense.utility`; orval generates `X | null`).
+**`nullable: true` with `type: <class ref>`**: `@nestjs/swagger` 12 wraps it in `allOf` + `type: 'object'` itself (valid OpenAPI 3; orval generates `X | null`) — use `@ApiProperty({ type: X, nullable: true })` (see `ExpensesDto.MonthExpense.utility`); an explicit `allOf` on top would duplicate the `$ref`.
 
 ## Service error signalling
 
@@ -243,15 +243,17 @@ Services run under **podman**, not docker: `podman-compose up -d` from the repo 
 `node` is not on PATH by default — prefix every invocation:
 
 ```bash
-PATH="$HOME/.nvm/versions/node/v24.22.1/bin:$PATH" node_modules/.bin/jest --testPathPatterns="<pattern>" --no-coverage
+NODE_OPTIONS=--experimental-vm-modules PATH="$HOME/.nvm/versions/node/v26.15.1/bin:$PATH" node_modules/.bin/jest --testPathPatterns="<pattern>" --no-coverage
 ```
+
+Note: Nest 12 packages are ESM-only; Jest loads them via `require(esm)` only with `NODE_OPTIONS=--experimental-vm-modules` (already in the `npm test*` scripts).
 
 Note: `--testPathPattern` (singular) is deprecated; use `--testPathPatterns` (plural).
 
 **Booting `apps/api` locally**: `npm run dev:api` (`nest start --watch api`) needs the npm workspace symlinks under `node_modules/@family-finances/*` (set up via the root `package.json`'s `workspaces` field — run `npm install` after cloning if they're missing). If webpack module resolution ever breaks for the local `@family-finances/*` libs, bypass it with:
 
 ```bash
-PATH="$HOME/.nvm/versions/node/v24.22.1/bin:$PATH" node -r tsconfig-paths/register -r ts-node/register apps/api/src/main.ts
+PATH="$HOME/.nvm/versions/node/v26.15.1/bin:$PATH" node -r tsconfig-paths/register -r ts-node/register apps/api/src/main.ts
 ```
 
 This resolves `@family-finances/*` via the root `tsconfig.json` `paths` field directly from TS source.

@@ -7,5 +7,5 @@
  */
 
 export type ListMeterSheetsParams = {
-includeArchived?: boolean;
+  includeArchived?: boolean;
 };

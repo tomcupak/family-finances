@@ -45,7 +45,10 @@ export interface MonthExpense {
      */
   payeeGuid: string | null;
   createdAt: string;
-  /** Meter-linked expenses only; `amount` is then computed */
+  /**
+     * Meter-linked expenses only; `amount` is then computed
+     * @nullable
+     */
   utility: UtilityCost | null;
   /** Corrections of this month's amount (forMonth = the month), counted in their applyMonth */
   corrections: Correction[];

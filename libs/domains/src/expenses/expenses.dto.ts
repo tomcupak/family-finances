@@ -1,6 +1,6 @@
 import { ExpenseCategory, ExpenseRecurrence, UtilityType } from '@family-finances/database'
 import { Api, Months } from '@family-finances/shared'
-import { ApiExtraModels, ApiProperty, getSchemaPath } from '@nestjs/swagger'
+import { ApiProperty } from '@nestjs/swagger'
 import { IsBoolean, IsEnum, IsNumber, IsOptional, IsString, IsUUID, Matches, MaxLength, Min } from 'class-validator'
 
 import { ElectricityPricesDto } from '../electricity-prices/electricity-prices.dto'
@@ -321,10 +321,9 @@ export namespace ExpensesDto {
 		declare paidAt: Date
 	}
 
-	@ApiExtraModels(UtilityCost)
 	export class MonthExpense extends Expense {
-		// `nullable` on a plain class-ref property isn't valid OpenAPI 3 - wrapped in `allOf`.
-		@ApiProperty({ allOf: [{ $ref: getSchemaPath(UtilityCost) }], nullable: true, description: 'Meter-linked expenses only; `amount` is then computed' })
+		// @nestjs/swagger 12 wraps a nullable class ref in `allOf` itself (an explicit `allOf` would duplicate the $ref).
+		@ApiProperty({ type: UtilityCost, nullable: true, description: 'Meter-linked expenses only; `amount` is then computed' })
 		declare utility: UtilityCost | null
 
 		@ApiProperty({ type: Correction, isArray: true, description: 'Corrections of this month\'s amount (forMonth = the month), counted in their applyMonth' })

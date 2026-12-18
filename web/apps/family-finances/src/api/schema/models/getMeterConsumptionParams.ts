@@ -8,7 +8,7 @@
 import type { ConsumptionInterval } from './consumptionInterval';
 
 export type GetMeterConsumptionParams = {
-from: string;
-to: string;
-interval?: ConsumptionInterval;
+  from: string;
+  to: string;
+  interval?: ConsumptionInterval;
 };

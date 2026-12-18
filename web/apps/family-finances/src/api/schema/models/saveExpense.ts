@@ -12,10 +12,7 @@ export interface SaveExpense {
   /** @maxLength 100 */
   name: string;
   category: ExpenseCategory;
-  /**
-     * CZK per occurrence
-     * @minimum 0
-     */
+  /** CZK per occurrence; negative = a deduction (e.g. money the payee returns), netted in totals and the payee payment */
   amount: number;
   recurrence: ExpenseRecurrence;
   /** YYYY-MM */
